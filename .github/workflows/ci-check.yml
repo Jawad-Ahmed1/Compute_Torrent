@@ -1,0 +1,37 @@
+name: ComputeTorrent CI Check
+
+on:
+  push:
+    branches: [devops/assignment-01]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-repository:
+    name: Verify Repository Structure & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify core FYP files exist
+        run: |
+          test -f README.md && echo "OK: README.md found"
+          test -f docker-compose.local.yml && echo "OK: docker-compose.local.yml found"
+          test -f .gitignore && echo "OK: .gitignore found"
+
+      - name: Verify .env is not tracked by Git
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "WARNING: .env is tracked!"
+            exit 1
+          else
+            echo "OK: .env is safely ignored"
+          fi
+
+      - name: List top-level modules
+        run: ls -la
